@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>System Status</h2>
+<div id="stats"><pre>{{ status }}</pre></div>
+<script>
+async function refresh(){
+  const r=await fetch('/api/status');
+  const d=await r.json();
+  document.getElementById('stats').innerHTML=`<ul>
+<li>Active Streams: ${d.active_streams}</li>
+<li>Stations Processed Today: ${d.stations_processed_today}</li>
+<li>Stations With News Today: ${d.stations_with_news_today}</li>
+<li>Uptime Hours: ${d.uptime_hours}</li>
+<li>Whisper Model: ${d.whisper_model}</li>
+<li>Dispatched Today: ${d.dispatched_today}</li></ul>`;
+}
+refresh();
+setInterval(refresh,30000);
+</script>
+{% endblock %}

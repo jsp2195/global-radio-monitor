@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ station.name if station else 'Unknown Station' }}</h1>
+<p>{{ station.countrycode if station else '' }} {{ station.country if station else '' }} | {{ station.language if station else '' }} | {{ station.codec if station else '' }} {{ station.bitrate if station else '' }}kbps</p>
+<p><a href="{{ station.stream_url if station else '#' }}">Stream URL</a></p>
+<div class="progress mb-3"><div class="progress-bar" style="width: {{ (today.news_density*100)|int }}%">{{ today.news_density }}</div></div>
+<blockquote class="blockquote">{{ today.top_story }}</blockquote>
+<h4>Today's Headlines</h4>
+{% for h in today.headlines %}<div class="card mb-2"><div class="card-body"><span class="badge bg-primary">{{ h.category }}</span> <span class="badge bg-secondary">{{ h.significance }}</span><h5>{{ h.title }}</h5><p>{{ h.summary }}</p></div></div>{% endfor %}
+<h4>Past 7 Days</h4>
+<table class="table"><tr><th>Date</th><th>Top story</th><th>Headline count</th><th>Density</th></tr>{% for r in history %}<tr><td>{{ r.summary_date }}</td><td>{{ r.top_story }}</td><td>{{ r.headlines|length }}</td><td>{{ r.news_density }}</td></tr>{% endfor %}</table>
+<p><button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#fullTranscript">Show Transcript</button></p>
+<div id="fullTranscript" class="collapse"><pre>{{ transcript.full_text if transcript else '' }}</pre></div>
+{% endblock %}
