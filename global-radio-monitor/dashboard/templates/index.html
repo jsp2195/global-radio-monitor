@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if processing %}
+<div class="alert alert-info">Digest for {{ date }} is still processing.</div>
+<pre>{{ status }}</pre>
+{% else %}
+{% set emergencies = digest.emergency_alerts or [] %}
+{% if emergencies %}<div class="alert alert-danger">⚠️ EMERGENCY ALERTS DETECTED — {{ emergencies|length }} stations reporting emergencies</div>{% endif %}
+<div class="row g-3 mb-3">
+<div class="col"><div class="card"><div class="card-body">🌍 Stations Monitored: {{ digest.total_stations_monitored }}</div></div></div>
+<div class="col"><div class="card"><div class="card-body">📰 Stations With News: {{ digest.total_stations_with_news }}</div></div></div>
+<div class="col"><div class="card"><div class="card-body">🏳️ Countries Covered: {{ digest.countries_covered|length }}</div></div></div>
+<div class="col"><div class="card"><div class="card-body">📊 Global Stories Found: {{ digest.global_stories|length }}</div></div></div>
+</div>
+<h3>Global Top Stories</h3>
+{% for s in digest.global_stories %}
+<div class="card mb-2"><div class="card-body"><span class="badge bg-primary">#{{ s.rank }}</span> <strong>{{ s.headline }}</strong><p>{{ s.summary }}</p><span class="badge bg-secondary">{{ s.category }}</span><ul>{% for f in s.key_facts %}<li>{{ f }}</li>{% endfor %}</ul></div></div>
+{% endfor %}
+<h3>Regional Digest</h3>
+<div class="accordion" id="regions">
+{% for region, data in digest.regional_digests.items() %}
+<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#{{ region }}">{{ region }} ({{ data.stations_monitored }})</button></h2><div id="{{ region }}" class="accordion-collapse collapse"><div class="accordion-body">{% for s in data.top_stories %}<p><b>{{ s.headline }}</b> — {{ s.summary }}</p>{% endfor %}</div></div></div>
+{% endfor %}
+</div>
+<h3>Statistics</h3>
+<p><b>Most reported story:</b> {{ digest.statistics.most_reported_story }}</p>
+<p><b>Most active region:</b> {{ digest.statistics.most_active_region }}</p>
+<canvas id="langChart"></canvas><canvas id="catChart"></canvas>
+<div class="d-flex justify-content-between my-3"><a class="btn btn-outline-primary" href="/digest/{{ date }}">Previous Day</a><button class="btn btn-primary" disabled>{{ date }}</button><a class="btn btn-outline-primary {% if date==latest %}disabled{% endif %}" href="/digest/{{ latest }}">Next Day</a></div>
+<footer class="text-muted">Generated at {{ digest.digest_generated_at }} from {{ digest.total_stations_monitored }} stations across {{ digest.countries_covered|length }} countries</footer>
+<script>
+new Chart(document.getElementById('langChart'), {type:'bar', data:{labels:Object.keys({{ digest.statistics.language_breakdown|default({})|tojson }}), datasets:[{data:Object.values({{ digest.statistics.language_breakdown|default({})|tojson }})}]}});
+new Chart(document.getElementById('catChart'), {type:'doughnut', data:{labels:Object.keys({{ digest.statistics.category_breakdown|default({})|tojson }}), datasets:[{data:Object.values({{ digest.statistics.category_breakdown|default({})|tojson }})}]}});
+</script>
+{% endif %}
+{% endblock %}
